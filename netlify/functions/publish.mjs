@@ -1,6 +1,6 @@
 export default async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  const { title, copy, tags, platforms, queue, approved } = await req.json();
+  const admin = process.env.ADMIN_TOKEN;\n  if (!admin || req.headers.get("x-admin-token") !== admin) return Response.json({ error: "Unauthorized: enter the dashboard token configured in Netlify." }, { status: 401 });\n  const { title, copy, tags, platforms, queue, approved } = await req.json();
   if (approved !== true) return Response.json({ error: "Approve this draft in the dashboard before publishing." }, { status: 400 });
   const key = process.env.UPLOAD_POST_API_KEY;
   const user = process.env.UPLOAD_POST_PROFILE;
