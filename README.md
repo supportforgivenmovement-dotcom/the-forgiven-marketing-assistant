@@ -1,20 +1,52 @@
 # THE FORGIVEN Marketing Assistant
 
-Marketing campaign generation, draft approval, and text social publishing/scheduling.
+A Netlify + React dashboard for daily Bible-teaching content generation, a persistent Neon archive, approvals, and performance reporting.
 
-## Features
-- Campaign and multi-post generation via Google Gemini API (free usage tier subject to Google's limits)
-- THE FORGIVEN brand voice and website CTA baked into prompt
-- Draft approval workflow
-- Publish or queue approved text posts through Upload-Post
-- Secrets are server-side; never place API keys in frontend files
+## Free-first architecture
 
-## Required integrations
-1. Google AI Studio: create a Gemini API key and add GEMINI_API_KEY to Netlify. API usage may be free within Google's current free-tier limits.
-2. Upload-Post: connect target social accounts, create an API key and profile name, then add UPLOAD_POST_API_KEY and UPLOAD_POST_PROFILE to Netlify. Upload-Post documents a 10-free-upload/month starter allowance; check current terms/plan.
-3. Netlify: import this GitHub repo. Build command npm run build; publish directory dist.
+- Gemini API: generates six distinct Bible teaching concepts per batch.
+- Neon Postgres: stores generations, lessons, approvals, publication events, and daily metrics.
+- Netlify Functions: private server-side API routes.
+- No Upload-Post dependency. No OpenAI API dependency.
+- Personal Facebook profile publishing is manual. Native Page/Instagram/TikTok publishing is intentionally not advertised as active until each platform's own app credentials, permissions, and media-hosting requirements are configured and tested.
 
-## Publishing limitation
-Upload-Post's text endpoint supports Facebook, X, LinkedIn, Threads, Bluesky and other text platforms, but not Instagram text-only posts. Instagram needs photo/video publishing and media assets. Text publishing sends the brand website link.
+## Netlify environment variables
 
-Add secrets in Netlify dashboard, not GitHub.
+Set these in Netlify **Site configuration → Environment variables**:
+
+| Key | Purpose |
+| --- | --- |
+| `ADMIN_TOKEN` | Private dashboard access token. Use a long random value. |
+| `GEMINI_API_KEY` | Gemini API key. |
+| `GEMINI_MODEL` | Optional model name; defaults to `gemini-2.5-flash`. |
+| `DATABASE_URL` | Neon pooled connection string for the `marketing-assistant-dev` branch. |
+
+Do not prefix server-side variables with `VITE_`. Never commit secrets to GitHub.
+
+## Neon database
+
+The app expects `content_generations`, `content_ideas`, `content_publications`, `content_metrics_daily`, and `content_generation_events`. The development branch is `marketing-assistant-dev`; keep production isolated until the app has been tested.
+
+## API routes
+
+- `POST /api/generate` — generate and archive six original teachings, checking the prior archive before generation.
+- `GET /api/content` — retrieve the archive.
+- `PATCH /api/content` — approve, reject, or archive an idea.
+- `GET /api/analytics` — aggregate totals, platform performance, top content, and publication history.
+- `POST /api/publish` — records a manual personal-Facebook share; automated third-party publishing is not enabled.
+
+All routes require the `x-admin-token` header.
+
+## Deployment checklist
+
+1. Add the four environment variables above in Netlify.
+2. Confirm the Netlify site builds from the repository's `main` branch with `npm run build`.
+3. Open the dashboard and enter `ADMIN_TOKEN`.
+4. Generate a batch of six and verify it appears after refreshing.
+5. Approve/reject a test lesson and verify the status persists.
+6. Check analytics. Counts remain zero for social performance until metrics ingestion is connected.
+7. Configure Meta and TikTok native developer apps and public media storage before enabling automated publishing.
+
+## Analytics honesty
+
+The dashboard reports values actually stored in Neon. It does not fabricate views, reach, clicks, or engagement. The current implementation stores publication records and exposes analytics aggregation; platform analytics ingestion and scheduled native publishing still require the relevant platform credentials, review, and integration work.
