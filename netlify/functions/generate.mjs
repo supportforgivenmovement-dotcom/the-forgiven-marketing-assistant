@@ -1,6 +1,6 @@
 export default async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  const { idea, siteUrl } = await req.json();
+  const admin = process.env.ADMIN_TOKEN;\n  if (!admin || req.headers.get("x-admin-token") !== admin) return Response.json({ error: "Unauthorized: enter the dashboard token configured in Netlify." }, { status: 401 });\n  const { idea, siteUrl } = await req.json();
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
   if (!key) return Response.json({ error: "Missing GEMINI_API_KEY. Gemini API has a free usage tier; add your key in Netlify environment variables." }, { status: 503 });
