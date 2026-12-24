@@ -5,7 +5,7 @@ const fingerprint=p=>createHash("sha256").update([p.title,p.scripture_reference,
 export default async (req)=>{
  if(req.method!=="POST")return new Response("Method not allowed",{status:405});
  if(!requireAdmin(req))return unauthorized();
- const key=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL||"gemini-2.5-flash";
+ const key=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL||"gemini-3.5-flash-lite";
  if(!key)return Response.json({error:"Missing GEMINI_API_KEY in Netlify environment variables."},{status:503});
  let sql;try{sql=getDb();}catch(e){return Response.json({error:e.message},{status:503});}
  try{
